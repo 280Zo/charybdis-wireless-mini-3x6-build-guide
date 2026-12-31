@@ -549,7 +549,7 @@ The firmware repo covers:
 - [Local Docker build instructions](https://github.com/280Zo/charybdis-wireless-mini-zmk-firmware/blob/main/local-build/README.md)
 - [GitHub Actions build workflow](https://github.com/280Zo/charybdis-wireless-mini-zmk-firmware#build-the-firmware)
 
-After flashing a Prospector dongle build, power on the dongle first, then the left half, then the right half. This lets the battery widget assign each half in the expected order.
+After flashing a Prospector dongle build from the releases, you can power on the dongle and the halves in any order. Each half tells the dongle which side it is, so the battery widget shows them on the correct side.
 
 > [!NOTE]
 > If this is the first flash, or if you are switching between Bluetooth and dongle builds, follow the firmware repo's reset-firmware guidance before flashing the normal builds.
