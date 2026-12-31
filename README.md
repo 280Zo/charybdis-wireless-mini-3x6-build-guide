@@ -524,7 +524,11 @@ If that's gone well, screw the body to the controller rear cap and pair it with 
 ## ZMK Firmware
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/280Zo/charybdis-wireless-mini-zmk-firmware/main/keymap-drawer/stacked/stacked-combos-dark.png" width="600">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/280Zo/charybdis-wireless-mini-zmk-firmware/main/keymap-drawer/stacked/stacked-combos-animated-dark.png">
+    <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/280Zo/charybdis-wireless-mini-zmk-firmware/main/keymap-drawer/stacked/stacked-combos-animated-light.png">
+    <img alt="Keymap with all layers and combos" src="https://raw.githubusercontent.com/280Zo/charybdis-wireless-mini-zmk-firmware/main/keymap-drawer/stacked/stacked-combos-animated-dark.png" width="600">
+  </picture>
 </p>
 
 Firmware for this build is maintained in the [charybdis-wireless-mini-zmk-firmware](https://github.com/280Zo/charybdis-wireless-mini-zmk-firmware) repo.
