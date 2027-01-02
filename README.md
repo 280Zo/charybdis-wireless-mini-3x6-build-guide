@@ -29,6 +29,7 @@ Huge thanks to Quentin and BastardKB for sharing this work with the community. I
     - Support for enabling automatic display sleep
     - Support for three variations of the APDS9960 ambient light sensor
     - Support for all the upstream Prospector themes
+    - A new home screen, color themes, and a diagnostics screen (see [Screens & Themes](https://github.com/280Zo/prospector-zmk-module/blob/main/docs/screens-and-themes.md))
 
 **Disclaimer**
 
@@ -392,14 +393,11 @@ Work through each category below to determine which parts to print and purchase 
 | Waveshare 1.69" touch LCD (SKU: 27057) | Glass front panel |
 | Waveshare 1.69" non-touch LCD (SKU: 24382) | Lower cost alternative |
 
-> [!NOTE]
-> The touch display's only practical advantage over the non-touch option is its glass front panel. If that doesn't matter to you, the non-touch option saves money with no functional tradeoff.
-
 #### Ambient Light Sensor (optional)
 | Option | Notes |
 | :--- | :--- |
 | APDS9960 | Enables automatic brightness adjustment. Multiple module sizes supported |
-| None | Recommended for most builds. Use keyboard controls to adjust brightness when needed |
+| None | Use keyboard controls to adjust brightness when needed |
 
 There are three supported versions of the APDS9960 sensor:
 
@@ -445,58 +443,14 @@ All models except the original XIAO controller rear cap can be printed without s
 
 The displays include wire connectors that can be fastened or soldered to the controller board. The sensor board usually does not include wires, but any 28-32 AWG wire works just fine.
 
-If you are using a generic APDS9960 sensor module, verify the solder jumpers before flashing.
-- **PS jumper:** This jumper connects power to the APDS-9960 sensor and its IR LED. It is normally closed by default with a solder blob. When closed, the IR LED is powered from `VCC`, so the `VL` pin can be left unconnected.
-- **I2C PU jumpers:** These jumpers connect the onboard 10 kΩ pull-up resistors for `SDA` and `SCL`. If the pull-up jumpers are closed, you do not need to add external I2C pull-up resistors.
-
-For the driver to work correctly, the **two PS pads** and the **three I2C PU pads** should be solder-joined.
-
 ### Wiring
-
-When using the XIAO controller board and the standard size light sensor, use the official [Prospector assembly manual](https://github.com/carrefinho/prospector/blob/main/docs/prospector_assembly_manual.jpg) as the baseline. For any other hardware combination, follow the instructions below:
 
 <p align="left">
   <img src="images/prospector/wiring-diagram.svg" width="800">
 </p>
 
-Follow the pin-out diagram and tables to connect the electronics. You can solder everything together or you can use mechanical connections for easy removal & modification.
+The assembly steps below will use the pin-out tables in the Prospector [Hardware Wiring](https://github.com/280Zo/prospector-zmk-module#hardware-wiring) repo to connect the electronics. You can solder everything together or you can use mechanical connections for easy removal & modification.
 
-**Display - Both SKU: 24382 and SKU: 27057**
-
-| Signal Name | Arduino Pin | nRF52840 GPIO | Function        | Prospector Wiring Note         |
-| ----------- | ----------- | ------------- | --------------- | ------------------------------ |
-| VCC         | VCC         | -             | 3.3V Power      | Direct to nice!nano VCC        |
-| GND         | GND         | -             | Ground          | Direct to nice!nano GND        |
-| LCD_DIN     | D4          | P0.22         | SPI MOSI        | Data from nice!nano to display |
-| LCD_CLK     | D3          | P0.20         | SPI SCK         | Serial clock                   |
-| LCD_CS      | D7          | P0.11         | SPI chip select | Active low                     |
-| LCD_DC      | D5          | P0.24         | Data/command    | High=data, low=command         |
-| LCD_RST     | D6          | P1.00         | Display reset   | Active low reset               |
-| LCD_BL      | D1          | P0.06         | Backlight PWM   | PWM brightness control         |
-
-**Display Touch**
-
-Not currently used, but including in case touch features are added in the future.
-
-|Signal Name|Arduino Pin|nRF52840 GPIO|Function|Prospector Wiring Note|
-|---|---|---|---|---|
-|TP_SDA|D20|P0.29|I2C SDA|Shared I2C data line|
-|TP_SCL|D21|P0.31|I2C SCL|Shared I2C clock line|
-|TP_RST|Free GPIO|Free GPIO|Touch reset|Must not conflict with display/APDS pins|
-|TP_IRQ|Free GPIO|Free GPIO|Touch interrupt|Must not conflict with APDS INT|
-
-**APDS9960 Ambient Light Sensor (optional, needed for auto-brightness):**
-
-| APDS9960 Pin   | nice!nano Pin | nRF52840 GPIO | Function           | Notes                                  |
-| -------------- | ------------- | ------------- | ------------------ | -------------------------------------- |
-| INT            | D2            | P0.17         | Interrupt          | Active low with pull-up                |
-| SCL            | D21           | P0.31         | I2C SCL            | Shared with touch SCL if touch is used |
-| SDA            | D20           | P0.29         | I2C SDA            | Shared with touch SDA if touch is used |
-| VCC / VIN      | VCC / 3V3     | -             | Power              | Use 3.3V                               |
-| GND            | GND           | -             | Ground             | Common ground                          |
-| VL / LED / 3Vo | -             | -             | Breakout-dependent | Usually unused by firmware             |
-
-After all the parts are connected, plug in the controller board and make sure the controller board powers on and is ready for flashing.
 
 ### Assembly
 
@@ -505,7 +459,8 @@ After all the parts are connected, plug in the controller board and make sure th
 Flash the appropriate Prospector firmware onto the controller board. Use the [firmware build family table](#zmk-firmware) below to match your hardware, then follow the firmware repo links there for the flashing workflow.
 
 > [!NOTE]
-> The firmware linked in this build has a button combo to put the dongle into bootloader mode. This is meant to make flashing the dongle much easier, especially when assembled. If you want a physical reset option you can connect the cap screws to the `GND` and `RESET` pins and short those from the outside, or just connect a wire to each pin and store them loose in the body then pull them through the bottom holes to short when needed.
+> The firmware linked in this build has a button combo to put the dongle into bootloader mode. This is meant to make flashing the dongle much easier, especially when assembled. However that won't work when needing to flash the reset firmware.
+> For that I use a physical reset option. I have added wires to the `GND` and `RST` pins and stored them loose inside the body. Then when I need to get into bootloader mode from a reset firmware I pull them through the bottom holes and tap them together twice.
 
 **2. Display Wiring**
 
@@ -514,13 +469,22 @@ Connect or solder the screen wires to the controller board using the display pin
 > [!WARNING]
 > Do not solder anything, including pin headers to the two through holes next to the USB port (BATT & GND). It will prevent the controller board from sliding into place.
 
-**3. Sensor Integration & Light Masking**
+**3. Sensor Integration**
 
-If using an ambient light sensor, connect or solder wires to the sensor, then connect or solder the other end of each wire to the controller board using the APDS9960 Ambient Light Sensor pin-out table.
-Snap the sensor cover into place, then cover the controller board power LED with electrical tape so it does not interfere with the ambient light sensor or bleed through in low light conditions and cause distractions.
-Screw the sensor into place.
+If you are not using the sensor, skip this step entirely.
 
-If you are not using the sensor, skip this step entirely. This is the build path I recommend for most people because it leaves much more room for routing and seating the display wires.
+If you are using an ambient light sensor, connect or solder wires to the sensor, then connect or solder the other end of each wire to the controller board using the APDS9960 Ambient Light Sensor pin-out table.
+
+> [!NOTE]
+> If you are using a generic APDS9960 sensor module, verify the solder jumpers are in place.
+> - **PS jumper:** This jumper connects power to the APDS-9960 sensor and its IR LED. It is normally closed by default with a solder blob. When closed, the IR LED is powered from `VCC`, so the `VL` pin can be left unconnected.
+> - **I2C PU jumpers:** These jumpers connect the onboard 10 kΩ pull-up resistors for `SDA` and `SCL`. If the pull-up jumpers are closed, you do not need to add external I2C pull-up resistors.
+> 
+> For the driver to work correctly, the **two PS pads** and the **three I2C PU pads** should be solder-joined.
+
+Next, snap the sensor cover into place, then cover the controller board power LED with electrical tape so it does not interfere with the ambient light sensor or bleed through in low light conditions and cause distractions.
+
+Finally, screw the sensor into place.
 
 **4. Power-On Verification**
 
@@ -560,7 +524,11 @@ If that's gone well, screw the body to the controller rear cap and pair it with 
 ## ZMK Firmware
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/280Zo/charybdis-wireless-mini-zmk-firmware/main/keymap-drawer/stacked/stacked-combos-dark.png" width="600">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/280Zo/charybdis-wireless-mini-zmk-firmware/main/keymap-drawer/stacked/stacked-combos-animated-dark.png">
+    <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/280Zo/charybdis-wireless-mini-zmk-firmware/main/keymap-drawer/stacked/stacked-combos-animated-light.png">
+    <img alt="Keymap with all layers and combos" src="https://raw.githubusercontent.com/280Zo/charybdis-wireless-mini-zmk-firmware/main/keymap-drawer/stacked/stacked-combos-animated-dark.png" width="600">
+  </picture>
 </p>
 
 Firmware for this build is maintained in the [charybdis-wireless-mini-zmk-firmware](https://github.com/280Zo/charybdis-wireless-mini-zmk-firmware) repo.
@@ -585,7 +553,7 @@ The firmware repo covers:
 - [Local Docker build instructions](https://github.com/280Zo/charybdis-wireless-mini-zmk-firmware/blob/main/local-build/README.md)
 - [GitHub Actions build workflow](https://github.com/280Zo/charybdis-wireless-mini-zmk-firmware#build-the-firmware)
 
-After flashing a Prospector dongle build, power on the dongle first, then the left half, then the right half. This lets the battery widget assign each half in the expected order.
+After flashing a Prospector dongle build from the releases, you can power on the dongle and the halves in any order. Each half tells the dongle which side it is, so the battery widget shows them on the correct side.
 
 > [!NOTE]
 > If this is the first flash, or if you are switching between Bluetooth and dongle builds, follow the firmware repo's reset-firmware guidance before flashing the normal builds.
