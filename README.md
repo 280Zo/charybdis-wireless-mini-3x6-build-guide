@@ -76,7 +76,7 @@ Choose one of two assembly paths before ordering parts:
 For a fee, JLCPCB will assemble and solder the components during PCB fabrication. Select this option at checkout and supply the bom.csv and positions.csv from the PMW3610 breakout zip.
 
 > [!NOTE]
-> The BOM uses [C146366](https://jlcpcb.com/jp/partdetail/TOSHIBA-TCR2EF19_LMCT/C146366) (TCR2EF19,LM(CT)) by default, which is frequently out of stock. [C79924](https://jlcpcb.com/partdetail/TexasInstruments-TLV70018DDCR/C79924) (TLV70018DDCR) is a confirmed substitute and is normally available. Swap it in if C146366 shows as out of stock.
+> The BOM uses [C146366](https://jlcpcb.com/partdetail/TOSHIBA-TCR2EF19_LMCT/C146366) (TCR2EF19,LM(CT)) by default, which is frequently out of stock. [C79924](https://jlcpcb.com/partdetail/TexasInstruments-TLV70018DDCR/C79924) (TLV70018DDCR) is a confirmed substitute and is normally available. Swap it in if C146366 shows as out of stock.
 
 **Option 2:** Self-Assembly
 
